@@ -1,5 +1,5 @@
 """业务命令和角色边界。"""
-from domain import skill, learner, card, note, plan
+from domain import skill, learner, card, note, plan, lesson
 
 OPERATIONS = {
     'teach-skill': (skill.teach_skill, ('admin',)),
@@ -48,6 +48,19 @@ OPERATIONS = {
     'held-sets': (plan.held_sets, ('admin',)),
     'school-load': (plan.school_load, ('operator', 'admin')),
     'suggest-review': (plan.suggest_review, ('viewer', 'operator', 'admin')),
+    'register-lesson-topic': (lesson.register_lesson_topic, ('admin',)),
+    'hold-lesson-topic': (lesson.hold_lesson_topic, ('admin',)),
+    'attach-topic-prerequisite': (lesson.attach_topic_prerequisite, ('admin',)),
+    'topic-record': (lesson.topic_record, ('viewer', 'operator', 'admin')),
+    'register-library-score': (lesson.register_library_score, ('operator', 'admin')),
+    'withdraw-library-score': (lesson.withdraw_library_score, ('admin',)),
+    'level-score-counts': (lesson.level_score_counts, ('viewer', 'operator', 'admin')),
+    'withdrawn-library-scores': (lesson.withdrawn_library_scores, ('operator', 'admin')),
+    'topic-library': (lesson.topic_library, ('viewer', 'operator', 'admin')),
+    'open-lesson': (lesson.open_lesson, ('operator', 'admin')),
+    'lesson-record': (lesson.lesson_record, ('viewer', 'operator', 'admin')),
+    'deliver-library-score': (lesson.deliver_library_score, ('operator', 'admin')),
+    'lesson-resume': (lesson.lesson_resume, ('viewer', 'operator', 'admin')),
 }
 
 # Business decisions must be recomputed against current revisions and controls.

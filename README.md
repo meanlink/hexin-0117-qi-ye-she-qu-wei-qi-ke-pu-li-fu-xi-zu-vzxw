@@ -20,7 +20,8 @@ HTTP 先 `POST /session` 取得短期令牌，然后将 JSON 发送给 `POST /co
 
 - 三角色均可用 `skill-record`、`branch-outline`、`first-grades`、`graded-branches`、`direct-children`、`learner-record`、`club-roster`、`learner-interests`、`band-waitlist`、`shortcut-targets`、`card-record`、`board-examples`、`theme-examples`、`short-examples`、`note-record`、`approved-proofs`、`evidence-age`、`evidence-for-day`、`plan-record`、`student-sets`、`delivered-members`、`suggest-review`。
 - 操作员和管理员可用 `mastery-cuts`、`enrol-learner`、`weekly-capacity`、`resting-members`、`pause-lessons`、`update-preferences`、`record-card`、`coach-examples`、`removed-examples`、`challenges-by-grade`、`log-lesson`、`student-proofs`、`proof-owners`、`issue-cards`、`skill-exposure`、`school-load`。
-- 管理员专用 `teach-skill`、`held-skills`、`hold-skill`、`attach-prerequisite`、`retire-example`、`withdrawn-proofs`、`invalidate-proof`、`held-sets`。
+- 管理员专用 `teach-skill`、`held-skills`、`hold-skill`、`attach-prerequisite`、`retire-example`、`withdrawn-proofs`、`invalidate-proof`、`held-sets`、`register-lesson-topic`、`hold-lesson-topic`、`attach-topic-prerequisite`、`withdraw-library-score`。
+- 串讲课排课另有 `register-library-score`、`level-score-counts`、`withdrawn-library-scores`、`topic-library`、`topic-record`、`open-lesson`、`lesson-record`、`deliver-library-score`、`lesson-resume`，规则与恢复流程见 [串讲课说明](docs/lesson.md)。
 
 [值班交接](docs/shift.md)列出工作流、业务规则和故障分支。实例数据放在 `fixtures/day.json`，业务处理位于 `domain/`，`runtime/` 提供本地 HTTP、授权、审计与 SQLite WAL，`tests/` 包含回归测试。
 

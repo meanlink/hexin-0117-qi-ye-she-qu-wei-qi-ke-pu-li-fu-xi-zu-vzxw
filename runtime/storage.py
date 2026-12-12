@@ -3,11 +3,16 @@ from contextlib import contextmanager
 import os
 from pathlib import Path
 import sqlite3
+import threading
 
 from runtime.errors import BusinessError
 
 BASE = Path(__file__).resolve().parents[1]
 DOMAIN = BASE / "domain"
+
+# 每个工作线程复用自己的连接：重新打开一个 WAL 连接要在文件系统上协调
+# 多个毫秒，毫秒级排课命令需要摊薄这笔固定开销。连接绝不跨线程共享。
+_THREAD_STATE = threading.local()
 
 
 def location():
@@ -54,35 +59,75 @@ def initialize(conn):
         raise
 
 
+def _configure(conn):
+    conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA busy_timeout=8000")
+    conn.execute("PRAGMA foreign_keys=ON")
+    conn.execute("PRAGMA journal_mode=WAL")
+    # WAL 下 NORMAL 仍保证事务原子性，只在操作系统崩溃时可能丢失最后提交，
+    # 避免每个事务两次 fsync 把毫秒级命令拖到十毫秒级。
+    conn.execute("PRAGMA synchronous=NORMAL")
+    initialize(conn)
+    return conn
+
+
 def connect(path=None):
     path = Path(path) if path is not None else location()
-    if str(path) != ":memory:":
-        path.parent.mkdir(parents=True, exist_ok=True)
-    conn = sqlite3.connect(path, timeout=8)
-    conn.row_factory = sqlite3.Row
-    try:
-        conn.execute("PRAGMA busy_timeout=8000")
-        conn.execute("PRAGMA foreign_keys=ON")
-        conn.execute("PRAGMA journal_mode=WAL")
-        initialize(conn)
-    except BaseException:
-        conn.close()
-        raise
+    if str(path) == ":memory:":
+        conn = sqlite3.connect(path)
+        return _configure(conn)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    return _configure(sqlite3.connect(path, timeout=8))
+
+
+def _discard_thread_connection():
+    state = getattr(_THREAD_STATE, "connection", None)
+    if state is not None:
+        try:
+            state[1].close()
+        except sqlite3.Error:
+            pass
+    _THREAD_STATE.connection = None
+
+
+def _thread_connection(path):
+    state = getattr(_THREAD_STATE, "connection", None)
+    if state is not None and state[0] == str(path):
+        return state[1]
+    if state is not None:
+        state[1].close()
+    conn = connect(path)
+    _THREAD_STATE.connection = (str(path), conn)
     return conn
 
 
 @contextmanager
 def transaction(path=None, *, write=True):
-    conn = connect(path)
+    reuse = path is None or str(path) != ":memory:"
+    if reuse:
+        conn = _thread_connection(Path(path) if path is not None else location())
+        created_here = False
+    else:
+        conn = connect(path)
+        created_here = True
     try:
         conn.execute("BEGIN IMMEDIATE" if write else "BEGIN")
         yield conn
         conn.commit()
     except sqlite3.IntegrityError as error:
         conn.rollback()
+        if reuse:
+            _discard_thread_connection()
+        else:
+            conn.close()
         raise BusinessError("This record conflicts with persistent constraints", code="constraint") from error
     except BaseException:
         conn.rollback()
+        if reuse:
+            _discard_thread_connection()
+        else:
+            conn.close()
         raise
     finally:
-        conn.close()
+        if created_here:
+            conn.close()
