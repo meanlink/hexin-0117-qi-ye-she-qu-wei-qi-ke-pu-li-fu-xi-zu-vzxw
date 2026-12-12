@@ -1,0 +1,158 @@
+{
+  "intake": [
+    [
+      "teach-skill",
+      "admin",
+      {
+        "skill": "g0",
+        "branch": "liberties",
+        "grade": 1,
+        "caption": "two liberties"
+      }
+    ],
+    [
+      "teach-skill",
+      "admin",
+      {
+        "skill": "g1",
+        "branch": "shape",
+        "grade": 2,
+        "caption": "avoid empty triangle"
+      }
+    ],
+    [
+      "attach-prerequisite",
+      "admin",
+      {
+        "child": "g1",
+        "parent": "g0"
+      }
+    ],
+    [
+      "enrol-learner",
+      "operator",
+      {
+        "learner": "Mina",
+        "club": "orchard",
+        "band": 2,
+        "weekly": 3,
+        "interest": "shape"
+      }
+    ],
+    [
+      "record-card",
+      "operator",
+      {
+        "card": "frozen-wall",
+        "skill": "g1",
+        "board_size": 9,
+        "minutes": 4,
+        "owner": "coach1",
+        "theme": "edge"
+      }
+    ],
+    [
+      "log-lesson",
+      "operator",
+      {
+        "note": "d12",
+        "learner": "Mina",
+        "skill": "g0",
+        "day": 3,
+        "points": 90,
+        "source": "tutor1"
+      }
+    ]
+  ],
+  "scenario": [
+    [
+      "02-preview",
+      "suggest-review",
+      "viewer",
+      {
+        "group_key": "wk2",
+        "learner": "Mina",
+        "day": 6,
+        "minutes": 8,
+        "board_size": 9
+      },
+      200,
+      {
+        "reason": "matches"
+      }
+    ],
+    [
+      "03-issue",
+      "issue-cards",
+      "operator",
+      {
+        "group_key": "wk2",
+        "learner": "Mina",
+        "day": 6,
+        "minutes": 8,
+        "board_size": 9
+      },
+      200,
+      {
+        "group_key": "wk2"
+      }
+    ],
+    [
+      "members",
+      "delivered-members",
+      "viewer",
+      {
+        "group_key": "wk2"
+      },
+      200,
+      {
+        "count": 1
+      }
+    ],
+    [
+      "04-exclude-repeat",
+      "suggest-review",
+      "viewer",
+      {
+        "group_key": "wk2",
+        "learner": "Mina",
+        "day": 7,
+        "minutes": 8,
+        "board_size": 9
+      },
+      200,
+      {
+        "reason": "needs_prereq"
+      }
+    ],
+    [
+      "withdraw",
+      "invalidate-proof",
+      "admin",
+      {
+        "note": "d12",
+        "revision": 1
+      },
+      200,
+      {
+        "revision": 2
+      }
+    ],
+    [
+      "05-reject-unsafe",
+      "issue-cards",
+      "operator",
+      {
+        "group_key": "wk3",
+        "learner": "Mina",
+        "day": 14,
+        "minutes": 8,
+        "board_size": 9
+      },
+      409,
+      {
+        "error": "no_safe_cards"
+      }
+    ]
+  ]
+}
